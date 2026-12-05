@@ -6,7 +6,6 @@ import { AircallError } from "../src/errors.js";
 import { getRecordingTool } from "../src/tools/get-recording.js";
 
 const MP3 = new Uint8Array([0x49, 0x44, 0x33, 0x04, 0x05, 0x06, 0x07, 0x08]);
-const basicAuth = `Basic ${Buffer.from("my-id:my-token").toString("base64")}`;
 const API = "https://api.aircall.io";
 
 function callJson(
@@ -52,7 +51,7 @@ afterEach(() => {
 });
 
 describe("get_recording", () => {
-  it("downloads the call recording with the same auth and returns path + size", async () => {
+  it("downloads the call recording without an auth header (signed URL) and returns path + size", async () => {
     const url = "http://127.0.0.1:4100/recording/812.mp3?sig=abc";
     fetchMock.mockResolvedValueOnce(callJson(url)).mockResolvedValueOnce(mp3());
     const [part] = await getRecordingTool.handler({ call_id: 812 });
@@ -63,9 +62,7 @@ describe("get_recording", () => {
     expect(fetchMock.mock.calls[0][0]).toBe(`${API}/v1/calls/812`);
     const [dlUrl, dlInit] = fetchMock.mock.calls[1];
     expect(dlUrl).toBe(url);
-    expect((dlInit as RequestInit).headers).toEqual({
-      Authorization: basicAuth,
-    });
+    expect((dlInit as RequestInit).headers).toEqual({});
   });
 
   it("falls back to the voicemail when the call has no recording", async () => {

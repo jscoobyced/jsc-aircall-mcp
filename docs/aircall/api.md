@@ -253,12 +253,11 @@ Status: 200 OK
 1. Find the call ID with [Search Calls](#search-calls) (e.g. by `phone_number` + `from`/`to`), or use an ID from a Webhook event.
 2. `GET /v1/calls/:id` (or use the call object from the search response).
 3. Read `recording` (live-call recording mp3) or `voicemail` (voicemail mp3, inbound only). If `recording` is `null`, the call has no recording (recording must be enabled on the Number, and the call may predate it).
-4. `GET` that mp3 URL directly with the same authentication. The link is **time-limited** (1 hour for the direct URL, 3 hours for the short URL), so retrieve the call and download in the same run — if the URL has expired, re-fetch the call to get a fresh signed URL.
+4. `GET` that mp3 URL directly **without** an `Authorization` header — the link is signed and self-authenticating, and S3 returns 400 when an auth header accompanies the query-string signature. The link is also **time-limited** (1 hour for the direct URL, 3 hours for the short URL), so retrieve the call and download in the same run — if the URL has expired, re-fetch the call to get a fresh signed URL.
 
 ```sh
 # e.g. after GET /v1/calls/812 returns call.recording
 curl -X GET "https://assets.aircall.io/recording/812.mp3?signature=..." \
-     -H "Authorization: Basic {YOUR_ENCODED_STRING}" \
      -o call-812.mp3
 ```
 

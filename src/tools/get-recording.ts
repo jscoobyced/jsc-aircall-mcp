@@ -9,8 +9,9 @@ import { AircallError } from "../errors.js";
  * `get_recording` — downloads a call's audio to a local mp3 file.
  *
  * Flow: `GET /v1/calls/:id` → `call.recording`, else `call.voicemail` → GET the
- * mp3 URL with the same auth → write `<recordingDir>/call-<id>.mp3` → return
- * the local path + byte size. A 403 on the mp3 GET (expired signed URL)
+ * mp3 URL with no auth header (the signed URL is self-authenticating) → write
+ * `<recordingDir>/call-<id>.mp3` → return the local path + byte size. A 403 on
+ * the mp3 GET (expired signed URL)
  * re-fetches the call once for a fresh URL and retries the download once.
  */
 

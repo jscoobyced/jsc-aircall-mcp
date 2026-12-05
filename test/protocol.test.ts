@@ -169,7 +169,7 @@ describe("MCP protocol (SDK client over in-memory transport)", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("get_recording: downloads the mp3 (auth on both GETs) and returns path + size", async () => {
+  it("get_recording: downloads the mp3 (auth on the API GET only) and returns path + size", async () => {
     const mp3Url = "http://127.0.0.1:4100/recording/812.mp3?sig=abc";
     fetchMock
       .mockResolvedValueOnce(
@@ -186,14 +186,16 @@ describe("MCP protocol (SDK client over in-memory transport)", () => {
     expect(out.size).toBe(512);
     expect(fs.statSync(out.path).size).toBe(512);
     expect(fetchMock).toHaveBeenCalledTimes(2);
-    expect(fetchMock.mock.calls[0][0]).toBe(`${API}/v1/calls/812`);
-    expect(fetchMock.mock.calls[1][0]).toBe(mp3Url);
-    for (const [url, init] of fetchMock.mock.calls) {
-      expect(typeof url).toBe("string");
-      expect((init as RequestInit).headers).toEqual({
-        Authorization: basicAuth,
-      });
-    }
+    const [apiUrl, apiInit] = fetchMock.mock.calls[0];
+    const [dlUrl, dlInit] = fetchMock.mock.calls[1];
+    expect(apiUrl).toBe(`${API}/v1/calls/812`);
+    expect(dlUrl).toBe(mp3Url);
+    // the signed mp3 URL is self-authenticating; S3 returns 400 when an
+    // Authorization header is sent alongside the query-string signature
+    expect((apiInit as RequestInit).headers).toEqual({
+      Authorization: basicAuth,
+    });
+    expect((dlInit as RequestInit).headers).toEqual({});
   });
 
   it("get_recording with no audio: isError with a clean no-recording message", async () => {

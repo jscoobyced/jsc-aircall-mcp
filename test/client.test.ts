@@ -70,7 +70,7 @@ describe("auth + URLs", () => {
     );
   });
 
-  it("fetches absolute URLs as-is with the same auth (recording download)", async () => {
+  it("fetches absolute URLs as-is without an auth header (signed recording URL)", async () => {
     const bytes = new Uint8Array([1, 2, 3]);
     fetchMock.mockResolvedValueOnce(new Response(bytes, { status: 200 }));
     const buf = await new AircallClient(basicConfig).getBuffer(
@@ -79,7 +79,7 @@ describe("auth + URLs", () => {
     expect(new Uint8Array(buf)).toEqual(bytes);
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe("http://127.0.0.1:4100/recording/812.mp3");
-    expect((init as RequestInit).headers).toEqual({ Authorization: basicAuth });
+    expect((init as RequestInit).headers).toEqual({});
   });
 });
 

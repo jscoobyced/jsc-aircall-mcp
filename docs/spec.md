@@ -72,7 +72,7 @@ Flow:
 
 1. `GET /v1/calls/:id`.
 2. Use `call.recording`, else `call.voicemail`. If neither is present → error: `No recording available for call <id>`.
-3. `GET` the mp3 URL **with the same auth header** (the URLs are signed and expire — 1 h direct; see [`docs/aircall/api.md`](aircall/api.md#downloading-a-call-recording-mp3)).
+3. `GET` the mp3 URL **with no Authorization header** (the URLs are signed and self-authenticating; S3 returns 400 when an auth header is sent alongside the query-string signature. They also expire — 1 h direct; see [`docs/aircall/api.md`](aircall/api.md#downloading-a-call-recording-mp3)).
 4. Write `<recordingDir>/call-<id>.mp3` (directory created if needed).
 5. Return a JSON text content part: `{"path": "<absolute file path>", "size": <bytes written>}`.
 

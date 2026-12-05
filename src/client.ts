@@ -12,9 +12,11 @@ import {
  * Public API:
  * - `new AircallClient(config?)` — `config` defaults to `loadConfig()` (env vars).
  * - `client.getJson<T>(path)` — GET `<baseUrl>/v1<path>` with auth; resolves the parsed JSON body.
- * - `client.getBuffer(url)` — GET an absolute URL (e.g. a signed recording URL) with the same auth; resolves an ArrayBuffer.
+ * - `client.getBuffer(url)` — GET an absolute URL (e.g. a signed recording URL) without an
+ *   Authorization header (the signed URL is self-authenticating; S3 rejects header + query auth);
+ *   resolves an ArrayBuffer.
  *
- * Every request sends `Authorization: Basic base64(api_id:api_token)`, or
+ * Every API request sends `Authorization: Basic base64(api_id:api_token)`, or
  * `Bearer <token>` when `accessToken` is set, times out after 30 s (AbortController),
  * and on 429 retries up to 2 extra times with exponential backoff (honoring
  * `Retry-After` when present) before failing.
@@ -41,7 +43,7 @@ export class AircallClient {
   }
 
   getBuffer(url: string): Promise<ArrayBuffer> {
-    return this.request(url, "buffer") as Promise<ArrayBuffer>;
+    return this.request(url, "buffer", false) as Promise<ArrayBuffer>;
   }
 
   private endpoint(path: string): string {
@@ -58,9 +60,12 @@ export class AircallClient {
   private async request(
     url: string,
     kind: "json" | "buffer",
+    withAuth = true,
   ): Promise<unknown> {
     if (!isConfigured(this.config)) throw new MissingCredentialsError();
-    const headers = { Authorization: this.authHeader() };
+    const headers: Record<string, string> = withAuth
+      ? { Authorization: this.authHeader() }
+      : {};
     let attempt = 0;
     for (;;) {
       attempt += 1;
