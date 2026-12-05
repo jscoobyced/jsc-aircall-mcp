@@ -1,0 +1,9 @@
+.env
+node_modules/
+dist/
+coverage/
+.opencode/
+
+docker-compose.yml
+opencode.jsonc
+opencode.sh

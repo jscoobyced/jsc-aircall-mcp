@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "aircall": {
+      "command": "pnpm",
+      "args": ["start"],
+      "env": {
+        "AIRCALL_API_ID": "dummy",
+        "AIRCALL_API_TOKEN": "dummy",
+        "AIRCALL_BASE_URL": "http://127.0.1:4100"
+      }
+    }
+  }
+}

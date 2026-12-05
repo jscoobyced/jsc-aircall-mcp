@@ -1,0 +1,47 @@
+{
+  "name": "jsc-aircall-mcp",
+  "version": "0.1.0",
+  "description": "MCP server exposing Aircall call data: search_calls, get_recording, get_transcript",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "url": "https://github.com/jscoobyced/jsc-aircall-mcp"
+  },
+  "bin": {
+    "jsc-aircall-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=26"
+  },
+  "packageManager": "pnpm@12.26.0",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "lint": "eslint .",
+    "format": "prettier --write --no-error-on-unmatched-pattern \"src/**/*.ts\" \"scripts/**/*.ts\" \"test/**/*.ts\" \"*.ts\" \"*.js\" \"*.json\" \"*.md\"",
+    "format:check": "prettier --check --no-error-on-unmatched-pattern \"src/**/*.ts\" \"scripts/**/*.ts\" \"test/**/*.ts\" \"*.ts\" \"*.js\" \"*.json\" \"*.md\"",
+    "check": "pnpm build && pnpm lint && pnpm format:check && pnpm test:coverage",
+    "prepublishOnly": "pnpm build"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/inspector": "2.18.0",
+    "@types/node": "26.6.11",
+    "@typescript/native": "npm:typescript@7.0.2",
+    "@vitest/coverage-v8": "5.1.2",
+    "eslint": "10.16.0",
+    "eslint-config-prettier": "10.1.9",
+    "prettier": "3.10.2",
+    "typescript": "npm:@typescript/typescript6@6.0.2",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2"
+  }
+}

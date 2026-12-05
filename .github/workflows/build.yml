@@ -1,0 +1,21 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.26.0
+          node-version: 26
+
+      # install relies on the committed pnpm-workspace.yaml (build-script approvals)
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm check

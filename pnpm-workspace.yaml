@@ -1,0 +1,4 @@
+allowBuilds:
+  '@modelcontextprotocol/inspector': true
+minimumReleaseAgeExclude:
+  - '@modelcontextprotocol/inspector@2.18.0'
