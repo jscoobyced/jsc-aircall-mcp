@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { readFileSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
@@ -22,7 +22,9 @@ import { searchCallsTool } from "./tools/search-calls.js";
  *
  * `createServer()` builds a fresh, unconnected server (used by tests over the
  * SDK in-memory transport); the stdio transport is only attached when this
- * module is run directly (`node dist/index.js`).
+ * module is run directly (`node dist/index.js`), including through a bin
+ * symlink — npm's npx runs the package's `.bin` symlink, whose `argv[1]`
+ * differs from `import.meta.url` until resolved with `realpathSync`.
  */
 
 /** Content parts pass through; a plain object becomes one JSON text part. */
@@ -77,7 +79,7 @@ export function createServer(): McpServer {
 
 if (
   process.argv[1] !== undefined &&
-  import.meta.url === pathToFileURL(process.argv[1]).href
+  import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href
 ) {
   await createServer().connect(new StdioServerTransport());
   console.error(`[aircall-mcp] ${version} listening on stdio`);
