@@ -3,6 +3,7 @@ import { AircallConfig, isConfigured, loadConfig } from "./config.js";
 import {
   AircallError,
   MissingCredentialsError,
+  describeError,
   mapStatusToMessage,
 } from "./errors.js";
 
@@ -100,6 +101,11 @@ export class AircallClient {
       return `Aircall unreachable — request timed out after ${TIMEOUT_MS / 1000} s`;
     const reason =
       err instanceof Error && err.message ? err.message : String(err);
+    // undici hides the real failure (ECONNREFUSED/DNS/TLS) in err.cause
+    const cause = err instanceof Error ? err.cause : undefined;
+    const causeText = cause === undefined ? "" : describeError(cause);
+    if (causeText)
+      return `Aircall unreachable — ${reason} (cause: ${causeText})`;
     return `Aircall unreachable — ${reason}`;
   }
 

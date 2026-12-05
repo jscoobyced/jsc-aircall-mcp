@@ -115,7 +115,7 @@ Every failure returns `isError: true` with one plain-text content part (the SDK 
 | HTTP 404 | call or transcription not found |
 | HTTP 429 after retries | rate limited |
 | HTTP 5xx | Aircall server error (with status) |
-| DNS / connection / 30 s timeout | Aircall unreachable (timeout noted when aborted) |
+| DNS / connection / 30 s timeout | Aircall unreachable (timeout noted when aborted; other failures append the underlying cause, e.g. undici's `fetch failed` → `connect ECONNREFUSED …`) |
 | No `recording`/`voicemail` on the call | `No recording available for call <id>` |
 
 Exact message strings: [`src/errors.ts`](../src/errors.ts).

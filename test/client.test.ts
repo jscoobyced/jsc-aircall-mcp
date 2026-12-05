@@ -154,6 +154,17 @@ describe("failures", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
+  it("appends the underlying undici cause to 'fetch failed' (Windows/corporate networks)", async () => {
+    const err = new TypeError("fetch failed");
+    err.cause = new Error("connect ECONNREFUSED 127.0.0.1:4100");
+    fetchMock.mockRejectedValueOnce(err);
+    await expect(
+      new AircallClient(basicConfig).getJson("/calls"),
+    ).rejects.toThrow(
+      "Aircall unreachable — fetch failed (cause: connect ECONNREFUSED 127.0.0.1:4100)",
+    );
+  });
+
   it("reports non-Error rejections as unreachable", async () => {
     fetchMock.mockRejectedValueOnce("boom-string");
     await expect(

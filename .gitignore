@@ -4,6 +4,8 @@ dist/
 coverage/
 .opencode/
 
+aircall-recordings/
+
 docker-compose.yml
 opencode.jsonc
 opencode.sh
