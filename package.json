@@ -1,6 +1,6 @@
 {
   "name": "jsc-aircall-mcp",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "MCP server exposing Aircall call data: search_calls, get_recording, get_transcript",
   "license": "MIT",
   "type": "module",
